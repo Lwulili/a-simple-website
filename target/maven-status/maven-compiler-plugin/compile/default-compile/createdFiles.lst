@@ -1,0 +1,17 @@
+com/aiknowledge/cards/controller/impl/KnowledgeCardControllerImpl.class
+com/aiknowledge/cards/controller/KnowledgeCardController.class
+com/aiknowledge/cards/AiKnowledgeCardsApplication.class
+com/aiknowledge/cards/service/impl/KnowledgeCardServiceImpl.class
+com/aiknowledge/cards/repository/KnowledgeCardRepository.class
+com/aiknowledge/cards/repository/FavoriteRepository.class
+com/aiknowledge/cards/config/DataInitializer.class
+com/aiknowledge/cards/model/Favorite.class
+com/aiknowledge/cards/config/WebConfig.class
+com/aiknowledge/cards/controller/HomeController.class
+com/aiknowledge/cards/controller/FavoriteController.class
+com/aiknowledge/cards/service/FavoriteService.class
+com/aiknowledge/cards/controller/impl/FavoriteControllerImpl.class
+com/aiknowledge/cards/service/impl/FavoriteServiceImpl.class
+com/aiknowledge/cards/service/KnowledgeCardService.class
+com/aiknowledge/cards/model/KnowledgeCard.class
+com/aiknowledge/cards/model/Link.class

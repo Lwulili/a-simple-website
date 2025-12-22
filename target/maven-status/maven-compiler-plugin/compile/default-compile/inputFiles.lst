@@ -1,0 +1,17 @@
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/model/Link.java
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/model/Favorite.java
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/controller/KnowledgeCardController.java
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/repository/KnowledgeCardRepository.java
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/model/KnowledgeCard.java
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/config/WebConfig.java
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/controller/impl/FavoriteControllerImpl.java
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/service/impl/KnowledgeCardServiceImpl.java
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/service/impl/FavoriteServiceImpl.java
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/config/DataInitializer.java
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/controller/impl/KnowledgeCardControllerImpl.java
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/controller/HomeController.java
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/service/KnowledgeCardService.java
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/repository/FavoriteRepository.java
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/controller/FavoriteController.java
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/AiKnowledgeCardsApplication.java
+/Users/caolinyi/Codefield/a-simple-website/src/main/java/com/aiknowledge/cards/service/FavoriteService.java

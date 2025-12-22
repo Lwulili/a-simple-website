@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI知识卡片系统</title>
+    <style>
+        /* ===== 基础样式和CSS变量 ===== */
+        :root {
+            /* 白天模式颜色 */
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-card: #ffffff;
+            --bg-sidebar: #ffffff;
+            --text-primary: #2c3e50;
+            --text-secondary: #6c757d;
+            --text-muted: #adb5bd;
+            --border-color: #e9ecef;
+            --shadow-light: rgba(0, 0, 0, 0.1);
+            --shadow-medium: rgba(0, 0, 0, 0.15);
+            --accent-primary: #007bff;
+            --accent-secondary: #6c757d;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --overlay-bg: rgba(0, 0, 0, 0.5);
+            
+            /* 字体设置 */
+            --font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', 'Helvetica Neue', Arial, sans-serif;
+            --font-size-xs: 0.75rem;
+            --font-size-sm: 0.875rem;
+            --font-size-base: 1rem;
+            --font-size-lg: 1.125rem;
+            --font-size-xl: 1.25rem;
+            --font-size-2xl: 1.5rem;
+            --font-size-3xl: 1.875rem;
+            
+            /* 间距 */
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --spacing-2xl: 3rem;
+            
+            /* 圆角 */
+            --border-radius-sm: 0.375rem;
+            --border-radius-md: 0.5rem;
+            --border-radius-lg: 0.75rem;
+            --border-radius-xl: 1rem;
+            
+            /* 动画 */
+            --transition-fast: 0.15s ease-in-out;
+            --transition-normal: 0.3s ease-in-out;
+            --transition-slow: 0.5s ease-in-out;
+        }
+
+        /* 夜间模式颜色 */
+        [data-theme="dark"] {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --bg-card: #2d2d2d;
+            --bg-sidebar: #2d2d2d;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-muted: #6c757d;
+            --border-color: #404040;
+            --shadow-light: rgba(0, 0, 0, 0.3);
+            --shadow-medium: rgba(0, 0, 0, 0.4);
+            --accent-primary: #4dabf7;
+            --accent-secondary: #868e96;
+            --success-color: #51cf66;
+            --warning-color: #ffd43b;
+            --danger-color: #ff6b6b;
+            --overlay-bg: rgba(0, 0, 0, 0.7);
+        }
+
+        /* ===== 基础重置和全局样式 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-family);
+            font-size: var(--font-size-base);
+            line-height: 1.6;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+            transition: background-color var(--transition-normal), color var(--transition-normal);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ===== 主应用容器 ===== */
+        #app {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* ===== 页面头部 ===== */
+        .app-header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: var(--spacing-lg) var(--spacing-xl);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px var(--shadow-light);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: all var(--transition-normal);
+        }
+
+        .app-title {
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .favorites-toggle {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--border-radius-md);
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-family: var(--font-family);
+        }
+
+        .favorites-toggle:hover {
+            background: color-mix(in srgb, var(--accent-primary) 85%, black);
+            transform: translateY(-1px);
+        }
+
+        .favorites-toggle:active {
+            transform: translateY(0);
+        }
+
+        /* ===== 主内容区域 ===== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: var(--spacing-2xl) var(--spacing-lg);
+            gap: var(--spacing-2xl);
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ===== 知识卡片样式 ===== */
+        .card-section {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .knowledge-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius-xl);
+            box-shadow: 0 8px 32px var(--shadow-medium);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            transition: all var(--transition-normal);
+            min-height: 400px;
+        }
+
+        .knowledge-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px var(--shadow-medium);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--accent-primary), color-mix(in srgb, var(--accent-primary) 80%, white));
+            color: white;
+            padding: var(--spacing-xl);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: var(--spacing-md);
+        }
+
+        .card-title {
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+            margin: 0;
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        .card-category {
+            background: rgba(255, 255, 255, 0.2);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-sm);
+            font-size: var(--font-size-xs);
+            font-weight: 500;
+            white-space: nowrap;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-body {
+            padding: var(--spacing-xl);
+        }
+
+        .card-content {
+            font-size: var(--font-size-lg);
+            line-height: 1.7;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-xl);
+            text-align: justify;
+        }
+
+        .card-links {
+            border-top: 1px solid var(--border-color);
+            padding-top: var(--spacing-lg);
+        }
+
+        .links-title {
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .links-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .link-item {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-md);
+            padding: var(--spacing-md);
+            transition: all var(--transition-fast);
+            border: 1px solid var(--border-color);
+        }
+
+        .link-item:hover {
+            background: var(--accent-primary);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .link-title {
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+            color: inherit;
+            text-decoration: none;
+            display: block;
+        }
+
+        .link-description {
+            font-size: var(--font-size-sm);
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .link-item:hover .link-description {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* ===== 控制按钮区域 ===== */
+        .controls-section {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .control-buttons {
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-lg);
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--border-radius-lg);
+            font-size: var(--font-size-base);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-family: var(--font-family);
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow-light);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        .refresh-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .favorite-btn:hover {
+            border-color: var(--danger-color);
+            color: var(--danger-color);
+        }
+
+        .theme-btn:hover {
+            border-color: var(--warning-color);
+            color: var(--warning-color);
+        }
+
+        .btn-icon {
+            font-size: var(--font-size-lg);
+        }
+
+        /* ===== 收藏夹侧边栏 ===== */
+        .favorites-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: var(--bg-sidebar);
+            border-left: 1px solid var(--border-color);
+            box-shadow: -4px 0 20px var(--shadow-medium);
+            z-index: 1000;
+            transition: right var(--transition-normal);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .favorites-sidebar.open {
+            right: 0;
+        }
+
+        .sidebar-header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: var(--spacing-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-title {
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: var(--font-size-xl);
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: var(--spacing-sm);
+            border-radius: var(--border-radius-sm);
+            transition: all var(--transition-fast);
+            font-family: var(--font-family);
+        }
+
+        .close-btn:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+        }
+
+        .favorites-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .favorite-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            padding: var(--spacing-md);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .favorite-item:hover {
+            background: var(--bg-secondary);
+            transform: translateX(4px);
+        }
+
+        .favorite-title {
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+            color: var(--text-primary);
+        }
+
+        .favorite-category {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            background: var(--bg-secondary);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-sm);
+            display: inline-block;
+        }
+
+        /* ===== 空状态 ===== */
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-2xl);
+            color: var(--text-muted);
+        }
+
+        .empty-message {
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .empty-hint {
+            font-size: var(--font-size-sm);
+        }
+
+        /* ===== 遮罩层 ===== */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--overlay-bg);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ===== 加载状态 ===== */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--overlay-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .loading-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: var(--spacing-md);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: white;
+            font-size: var(--font-size-lg);
+            font-weight: 500;
+        }
+
+        /* ===== 错误提示 ===== */
+        .error-message {
+            position: fixed;
+            top: var(--spacing-lg);
+            right: var(--spacing-lg);
+            background: var(--danger-color);
+            color: white;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--border-radius-md);
+            box-shadow: 0 4px 12px var(--shadow-medium);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            transform: translateX(100%);
+            transition: transform var(--transition-normal);
+        }
+
+        .error-message.show {
+            transform: translateX(0);
+        }
+
+        .error-text {
+            margin: 0;
+            flex: 1;
+        }
+
+        .error-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            font-size: var(--font-size-sm);
+            font-family: var(--font-family);
+        }
+
+        .error-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ===== 响应式设计 ===== */
+        @media (max-width: 768px) {
+            .app-header {
+                padding: var(--spacing-md);
+                flex-direction: column;
+                gap: var(--spacing-md);
+                text-align: center;
+            }
+
+            .app-title {
+                font-size: var(--font-size-xl);
+            }
+
+            .main-content {
+                padding: var(--spacing-lg) var(--spacing-md);
+                gap: var(--spacing-lg);
+            }
+
+            .knowledge-card {
+                min-height: 300px;
+            }
+
+            .card-header {
+                padding: var(--spacing-lg);
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--spacing-sm);
+            }
+
+            .card-title {
+                font-size: var(--font-size-lg);
+            }
+
+            .card-body {
+                padding: var(--spacing-lg);
+            }
+
+            .card-content {
+                font-size: var(--font-size-base);
+            }
+
+            .control-buttons {
+                gap: var(--spacing-md);
+            }
+
+            .control-btn {
+                min-width: 100px;
+                padding: var(--spacing-sm) var(--spacing-md);
+                font-size: var(--font-size-sm);
+            }
+
+            .favorites-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+
+            .sidebar-content {
+                padding: var(--spacing-md);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .control-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .control-btn {
+                width: 200px;
+            }
+
+            .card-header {
+                padding: var(--spacing-md);
+            }
+
+            .card-body {
+                padding: var(--spacing-md);
+            }
+
+            .links-list {
+                gap: var(--spacing-xs);
+            }
+
+            .link-item {
+                padding: var(--spacing-sm);
+            }
+        }
+
+        /* ===== 可访问性增强 ===== */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* 焦点样式 */
+        button:focus,
+        .link-title:focus {
+            outline: 2px solid var(--accent-primary);
+            outline-offset: 2px;
+        }
+
+        /* 高对比度模式支持 */
+        @media (prefers-contrast: high) {
+            :root {
+                --border-color: #000000;
+                --shadow-light: rgba(0, 0, 0, 0.5);
+                --shadow-medium: rgba(0, 0, 0, 0.7);
+            }
+        }
+
+        /* 打印样式 */
+        @media print {
+            .app-header,
+            .controls-section,
+            .favorites-sidebar,
+            .sidebar-overlay,
+            .loading-overlay,
+            .error-message {
+                display: none !important;
+            }
+
+            .knowledge-card {
+                box-shadow: none;
+                border: 1px solid #000;
+            }
+
+            .main-content {
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 主应用容器 -->
+    <div id="app">
+        <!-- 页面头部 -->
+        <header class="app-header">
+            <h1 class="app-title">AI知识卡片系统</h1>
+            
+            <!-- 收藏夹按钮 -->
+            <button id="favorites-toggle" class="favorites-toggle" aria-label="打开收藏夹">
+                <span class="favorites-icon">⭐</span>
+                <span class="favorites-text">收藏夹</span>
+            </button>
+        </header>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 主卡片显示区域 -->
+            <section class="card-section" aria-label="知识卡片展示区">
+                <article id="knowledge-card" class="knowledge-card">
+                    <!-- 卡片头部 -->
+                    <header class="card-header">
+                        <h2 id="card-title" class="card-title">加载中...</h2>
+                        <span id="card-category" class="card-category">类别</span>
+                    </header>
+                    
+                    <!-- 卡片内容 -->
+                    <div class="card-body">
+                        <p id="card-content" class="card-content">正在加载知识内容...</p>
+                        
+                        <!-- 相关链接区域 -->
+                        <div id="card-links" class="card-links">
+                            <h3 class="links-title">相关链接</h3>
+                            <ul id="links-list" class="links-list">
+                                <!-- 链接将通过JavaScript动态添加 -->
+                            </ul>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- 控制按钮区域 -->
+            <section class="controls-section" aria-label="操作控制区">
+                <div class="control-buttons">
+                    <!-- 刷新按钮 -->
+                    <button id="refresh-btn" class="control-btn refresh-btn" aria-label="刷新卡片">
+                        <span class="btn-icon">🔄</span>
+                        <span class="btn-text">刷新</span>
+                    </button>
+                    
+                    <!-- 收藏按钮 -->
+                    <button id="favorite-btn" class="control-btn favorite-btn" aria-label="收藏当前卡片">
+                        <span class="btn-icon">❤️</span>
+                        <span class="btn-text">收藏</span>
+                    </button>
+                    
+                    <!-- 主题切换按钮 -->
+                    <button id="theme-toggle" class="control-btn theme-btn" aria-label="切换主题">
+                        <span class="btn-icon">🌙</span>
+                        <span class="btn-text">夜间模式</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- 收藏夹侧边栏 -->
+        <aside id="favorites-sidebar" class="favorites-sidebar" aria-label="收藏夹">
+            <!-- 侧边栏头部 -->
+            <header class="sidebar-header">
+                <h2 class="sidebar-title">我的收藏</h2>
+                <button id="close-sidebar" class="close-btn" aria-label="关闭收藏夹">
+                    <span class="close-icon">✕</span>
+                </button>
+            </header>
+            
+            <!-- 收藏列表 -->
+            <div class="sidebar-content">
+                <div id="favorites-list" class="favorites-list">
+                    <!-- 收藏项将通过JavaScript动态添加 -->
+                </div>
+                
+                <!-- 空状态提示 -->
+                <div id="empty-favorites" class="empty-state">
+                    <p class="empty-message">还没有收藏任何卡片</p>
+                    <p class="empty-hint">点击卡片下方的收藏按钮来添加收藏</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 遮罩层 -->
+        <div id="sidebar-overlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+        <!-- 加载状态 -->
+        <div id="loading" class="loading-overlay">
+            <div class="loading-spinner"></div>
+            <p class="loading-text">正在加载...</p>
+        </div>
+
+        <!-- 错误提示 -->
+        <div id="error-message" class="error-message" role="alert" aria-live="polite">
+            <p class="error-text"></p>
+            <button class="error-close">关闭</button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * AI知识卡片系统 - JavaScript交互功能
+         * 实现卡片数据获取、刷新、收藏、主题切换等功能
+         */
+
+        // ===== 全局变量和状态管理 =====
+        let currentCard = null;
+        let favoriteCards = [];
+        let isLoading = false;
+        let isSidebarOpen = false;
+
+        // API基础URL
+        const API_BASE = '/api';
+
+        // DOM元素引用
+        const elements = {
+            // 卡片相关
+            card: document.getElementById('knowledge-card'),
+            cardTitle: document.getElementById('card-title'),
+            cardCategory: document.getElementById('card-category'),
+            cardContent: document.getElementById('card-content'),
+            cardLinks: document.getElementById('card-links'),
+            linksList: document.getElementById('links-list'),
+            
+            // 控制按钮
+            refreshBtn: document.getElementById('refresh-btn'),
+            favoriteBtn: document.getElementById('favorite-btn'),
+            themeToggle: document.getElementById('theme-toggle'),
+            
+            // 收藏夹相关
+            favoritesToggle: document.getElementById('favorites-toggle'),
+            favoritesSidebar: document.getElementById('favorites-sidebar'),
+            closeSidebar: document.getElementById('close-sidebar'),
+            sidebarOverlay: document.getElementById('sidebar-overlay'),
+            favoritesList: document.getElementById('favorites-list'),
+            emptyFavorites: document.getElementById('empty-favorites'),
+            
+            // 状态显示
+            loading: document.getElementById('loading'),
+            errorMessage: document.getElementById('error-message'),
+            errorText: document.querySelector('.error-text'),
+            errorClose: document.querySelector('.error-close')
+        };
+
+        // ===== 工具函数 =====
+        
+        /**
+         * 显示加载状态
+         */
+        function showLoading(message = '正在加载...') {
+            if (isLoading) return;
+            isLoading = true;
+            elements.loading.querySelector('.loading-text').textContent = message;
+            elements.loading.classList.add('show');
+        }
+
+        /**
+         * 隐藏加载状态
+         */
+        function hideLoading() {
+            isLoading = false;
+            elements.loading.classList.remove('show');
+        }
+
+        /**
+         * 显示错误消息
+         */
+        function showError(message) {
+            elements.errorText.textContent = message;
+            elements.errorMessage.classList.add('show');
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                hideError();
+            }, 3000);
+        }
+
+        /**
+         * 隐藏错误消息
+         */
+        function hideError() {
+            elements.errorMessage.classList.remove('show');
+        }
+
+        /**
+         * 发送HTTP请求的通用函数
+         */
+        async function apiRequest(url, options = {}) {
+            try {
+                const response = await fetch(API_BASE + url, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                // 检查响应是否有内容
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    return await response.json();
+                } else {
+                    return null; // 对于204 No Content等响应
+                }
+            } catch (error) {
+                console.error('API请求失败:', error);
+                throw error;
+            }
+        }
+
+        // ===== 卡片数据管理 =====
+
+        /**
+         * 获取随机卡片
+         */
+        async function fetchRandomCard() {
+            try {
+                showLoading('正在获取新卡片...');
+                const card = await apiRequest('/cards/random');
+                
+                if (card) {
+                    currentCard = card;
+                    displayCard(card);
+                    await updateFavoriteButtonState();
+                } else {
+                    showError('没有可用的卡片内容');
+                }
+            } catch (error) {
+                console.error('获取随机卡片失败:', error);
+                showError('获取卡片失败，请检查网络连接');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        /**
+         * 显示卡片内容
+         */
+        function displayCard(card) {
+            if (!card) return;
+
+            // 更新卡片基本信息
+            elements.cardTitle.textContent = card.title || '无标题';
+            elements.cardCategory.textContent = card.category || '未分类';
+            elements.cardContent.textContent = card.content || '暂无内容';
+
+            // 更新相关链接
+            displayCardLinks(card.links || []);
+
+            // 添加卡片显示动画
+            elements.card.style.opacity = '0';
+            elements.card.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                elements.card.style.transition = 'all 0.3s ease-in-out';
+                elements.card.style.opacity = '1';
+                elements.card.style.transform = 'translateY(0)';
+            }, 50);
+        }
+
+        /**
+         * 显示卡片相关链接
+         */
+        function displayCardLinks(links) {
+            elements.linksList.innerHTML = '';
+
+            if (!links || links.length === 0) {
+                elements.cardLinks.style.display = 'none';
+                return;
+            }
+
+            elements.cardLinks.style.display = 'block';
+            
+            links.forEach(link => {
+                const linkItem = document.createElement('li');
+                linkItem.className = 'link-item';
+                
+                const linkElement = document.createElement('a');
+                linkElement.href = link.url;
+                linkElement.target = '_blank';
+                linkElement.rel = 'noopener noreferrer';
+                linkElement.className = 'link-title';
+                linkElement.textContent = link.title || '相关链接';
+                
+                linkItem.appendChild(linkElement);
+                
+                if (link.description) {
+                    const description = document.createElement('p');
+                    description.className = 'link-description';
+                    description.textContent = link.description;
+                    linkItem.appendChild(description);
+                }
+                
+                elements.linksList.appendChild(linkItem);
+            });
+        }
+
+        // ===== 收藏功能 =====
+
+        /**
+         * 切换收藏状态
+         */
+        async function toggleFavorite() {
+            if (!currentCard) {
+                showError('没有可收藏的卡片');
+                return;
+            }
+
+            try {
+                showLoading('正在处理收藏...');
+                
+                // 检查当前收藏状态
+                const isFavorited = await checkFavoriteStatus(currentCard.id);
+                
+                if (isFavorited) {
+                    // 取消收藏
+                    await apiRequest(`/favorites/card/${currentCard.id}`, {
+                        method: 'DELETE'
+                    });
+                    showError('已取消收藏'); // 使用showError显示成功消息（样式相同）
+                } else {
+                    // 添加收藏
+                    await apiRequest('/favorites', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: `cardId=${currentCard.id}`
+                    });
+                    showError('已添加到收藏夹');
+                }
+                
+                // 更新收藏按钮状态和收藏列表
+                await updateFavoriteButtonState();
+                await loadFavorites();
+                
+            } catch (error) {
+                console.error('收藏操作失败:', error);
+                showError('收藏操作失败，请稍后重试');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        /**
+         * 检查卡片收藏状态
+         */
+        async function checkFavoriteStatus(cardId) {
+            try {
+                const response = await apiRequest(`/favorites/check/${cardId}`);
+                return response && response['已收藏'] === true;
+            } catch (error) {
+                console.error('检查收藏状态失败:', error);
+                return false;
+            }
+        }
+
+        /**
+         * 更新收藏按钮状态
+         */
+        async function updateFavoriteButtonState() {
+            if (!currentCard) return;
+
+            try {
+                const isFavorited = await checkFavoriteStatus(currentCard.id);
+                const btnIcon = elements.favoriteBtn.querySelector('.btn-icon');
+                const btnText = elements.favoriteBtn.querySelector('.btn-text');
+                
+                if (isFavorited) {
+                    btnIcon.textContent = '💖';
+                    btnText.textContent = '已收藏';
+                    elements.favoriteBtn.style.borderColor = 'var(--danger-color)';
+                    elements.favoriteBtn.style.color = 'var(--danger-color)';
+                } else {
+                    btnIcon.textContent = '❤️';
+                    btnText.textContent = '收藏';
+                    elements.favoriteBtn.style.borderColor = 'var(--border-color)';
+                    elements.favoriteBtn.style.color = 'var(--text-primary)';
+                }
+            } catch (error) {
+                console.error('更新收藏按钮状态失败:', error);
+            }
+        }
+
+        /**
+         * 加载收藏列表
+         */
+        async function loadFavorites() {
+            try {
+                const cards = await apiRequest('/favorites/cards');
+                favoriteCards = cards || [];
+                displayFavorites();
+            } catch (error) {
+                console.error('加载收藏列表失败:', error);
+                favoriteCards = [];
+                displayFavorites();
+            }
+        }
+
+        /**
+         * 显示收藏列表
+         */
+        function displayFavorites() {
+            elements.favoritesList.innerHTML = '';
+            
+            if (favoriteCards.length === 0) {
+                elements.emptyFavorites.style.display = 'block';
+                return;
+            }
+            
+            elements.emptyFavorites.style.display = 'none';
+            
+            favoriteCards.forEach(card => {
+                const favoriteItem = document.createElement('div');
+                favoriteItem.className = 'favorite-item';
+                favoriteItem.onclick = () => {
+                    currentCard = card;
+                    displayCard(card);
+                    closeFavoritesSidebar();
+                    updateFavoriteButtonState();
+                };
+                
+                favoriteItem.innerHTML = `
+                    <div class="favorite-title">${card.title}</div>
+                    <div class="favorite-category">${card.category}</div>
+                `;
+                
+                elements.favoritesList.appendChild(favoriteItem);
+            });
+        }
+
+        /**
+         * 打开收藏夹侧边栏
+         */
+        function openFavoritesSidebar() {
+            isSidebarOpen = true;
+            elements.favoritesSidebar.classList.add('open');
+            elements.sidebarOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            loadFavorites();
+        }
+
+        /**
+         * 关闭收藏夹侧边栏
+         */
+        function closeFavoritesSidebar() {
+            isSidebarOpen = false;
+            elements.favoritesSidebar.classList.remove('open');
+            elements.sidebarOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ===== 主题切换功能 =====
+
+        /**
+         * 初始化主题
+         */
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('ai-cards-theme') || 'light';
+            applyTheme(savedTheme);
+        }
+
+        /**
+         * 切换主题
+         */
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            applyTheme(newTheme);
+        }
+
+        /**
+         * 应用主题
+         */
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('ai-cards-theme', theme);
+            
+            // 更新主题切换按钮
+            const btnIcon = elements.themeToggle.querySelector('.btn-icon');
+            const btnText = elements.themeToggle.querySelector('.btn-text');
+            
+            if (theme === 'dark') {
+                btnIcon.textContent = '☀️';
+                btnText.textContent = '白天模式';
+            } else {
+                btnIcon.textContent = '🌙';
+                btnText.textContent = '夜间模式';
+            }
+        }
+
+        // ===== 事件监听器 =====
+
+        /**
+         * 初始化事件监听器
+         */
+        function initializeEventListeners() {
+            // 刷新按钮
+            elements.refreshBtn.addEventListener('click', () => {
+                if (!isLoading) {
+                    fetchRandomCard();
+                }
+            });
+
+            // 收藏按钮
+            elements.favoriteBtn.addEventListener('click', () => {
+                if (!isLoading) {
+                    toggleFavorite();
+                }
+            });
+
+            // 主题切换按钮
+            elements.themeToggle.addEventListener('click', toggleTheme);
+
+            // 收藏夹相关
+            elements.favoritesToggle.addEventListener('click', openFavoritesSidebar);
+            elements.closeSidebar.addEventListener('click', closeFavoritesSidebar);
+            elements.sidebarOverlay.addEventListener('click', closeFavoritesSidebar);
+
+            // 错误消息关闭
+            elements.errorClose.addEventListener('click', hideError);
+
+            // 键盘快捷键
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && isSidebarOpen) {
+                    closeFavoritesSidebar();
+                } else if (e.key === 'r' && e.ctrlKey) {
+                    e.preventDefault();
+                    if (!isLoading) {
+                        fetchRandomCard();
+                    }
+                } else if (e.key === 'f' && e.ctrlKey) {
+                    e.preventDefault();
+                    if (!isLoading) {
+                        toggleFavorite();
+                    }
+                }
+            });
+
+            // 防止页面刷新时的快捷键冲突
+            document.addEventListener('keydown', (e) => {
+                if ((e.key === 'r' || e.key === 'f') && e.ctrlKey) {
+                    e.preventDefault();
+                }
+            });
+        }
+
+        // ===== 应用初始化 =====
+
+        /**
+         * 初始化应用
+         */
+        async function initializeApp() {
+            console.log('AI知识卡片系统正在初始化...');
+            
+            try {
+                // 初始化主题
+                initializeTheme();
+                
+                // 初始化事件监听器
+                initializeEventListeners();
+                
+                // 加载初始卡片
+                await fetchRandomCard();
+                
+                // 预加载收藏列表
+                await loadFavorites();
+                
+                console.log('AI知识卡片系统初始化完成');
+                
+            } catch (error) {
+                console.error('应用初始化失败:', error);
+                showError('系统初始化失败，请刷新页面重试');
+            }
+        }
+
+        // ===== 页面加载完成后初始化 =====
+        
+        // 确保DOM完全加载后再初始化
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeApp);
+        } else {
+            initializeApp();
+        }
+
+        // 导出全局函数供调试使用
+        window.aiCards = {
+            fetchRandomCard,
+            toggleFavorite,
+            toggleTheme,
+            openFavoritesSidebar,
+            closeFavoritesSidebar,
+            currentCard: () => currentCard,
+            favoriteCards: () => favoriteCards
+        };
+    </script>
+</body>
+</html>
